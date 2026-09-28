@@ -1,0 +1,82 @@
+# Dogodki API — zahteve za BE sklop 4 (avtentikacija: bcrypt, JWT, guard)
+# Pozor: ob prehodu z be-s3 izbriši dogodki.db (nova tabela user, vstopnice imajo userId)
+# in ustvari .env:  cp .env.example .env   (Windows: copy .env.example .env)
+# Uporabniki iz seed.json (samo za razvoj):
+#   admin@dogodki.test / dogodki-admin · organizator@dogodki.test / dogodki-org · obiskovalec@dogodki.test / dogodki-obisk
+
+@base = http://localhost:3000
+
+### Registracija → 201, v odgovoru NI passwordHash, vloga je vedno visitor
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "email": "nova@dogodki.test", "password": "dolgo-geslo-123" }
+
+### Ista e-pošta še enkrat → 409
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "email": "nova@dogodki.test", "password": "dolgo-geslo-123" }
+
+### Poskus, da si sam dodeliš vlogo → 400 "property role should not exist"
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "email": "zvit@dogodki.test", "password": "dolgo-geslo-123", "role": "admin" }
+
+### Napačno geslo → 401 (isto sporočilo kot za neobstoječ račun)
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "obiskovalec@dogodki.test", "password": "narobe" }
+
+### Prijava → 200 { accessToken } — REST Client si žeton zapomni pod imenom "login"
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "obiskovalec@dogodki.test", "password": "dogodki-obisk" }
+
+###
+@token = {{login.response.body.accessToken}}
+
+### Kdo sem? Brez žetona → 401
+GET {{base}}/auth/me
+
+### Kdo sem? Z žetonom → 200
+GET {{base}}/auth/me
+Authorization: Bearer {{token}}
+
+### Pokvarjen žeton (spremenjen en znak) → 401
+GET {{base}}/auth/me
+Authorization: Bearer {{token}}x
+
+### Nakup brez žetona → 401
+POST {{base}}/events/1/tickets
+Content-Type: application/json
+
+{ "quantity": 2 }
+
+### Nakup z žetonom → 201, userId je iz žetona, code je v odgovoru
+POST {{base}}/events/1/tickets
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "quantity": 2 }
+
+### Moje vstopnice (s kodami) → 200
+GET {{base}}/tickets/me
+Authorization: Bearer {{token}}
+
+### Tuja vstopnica po id → 200, a BREZ kode
+GET {{base}}/tickets/3
+
+### Brisanje dogodka brez žetona → 401
+DELETE {{base}}/events/8
+
+### Brisanje dogodka z žetonom obiskovalca → 204 (!) — katera vloga sme: BE sklop 5
+DELETE {{base}}/events/8
+Authorization: Bearer {{token}}
+
+### Branje ostaja javno → 200
+GET {{base}}/events?page=1&limit=3

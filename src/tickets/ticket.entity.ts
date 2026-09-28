@@ -12,6 +12,11 @@ export class Ticket {
   @Column()
   eventId: number;
 
+  // The buyer (from the token, never from the request body)
+  @ApiProperty({ example: 3 })
+  @Column()
+  userId: number;
+
   @ApiProperty({ example: 2 })
   @Column()
   quantity: number;

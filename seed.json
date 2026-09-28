@@ -1,4 +1,25 @@
 {
+  "_comment": "Development data only. Passwords are hashed with bcrypt on startup; never commit real passwords.",
+  "users": [
+    {
+      "id": 1,
+      "email": "admin@dogodki.test",
+      "password": "dogodki-admin",
+      "role": "admin"
+    },
+    {
+      "id": 2,
+      "email": "organizator@dogodki.test",
+      "password": "dogodki-org",
+      "role": "organizer"
+    },
+    {
+      "id": 3,
+      "email": "obiskovalec@dogodki.test",
+      "password": "dogodki-obisk",
+      "role": "visitor"
+    }
+  ],
   "events": [
     {
       "id": 1,
@@ -80,7 +101,8 @@
       "quantity": 2,
       "totalCents": 3600,
       "boughtDaysAgo": 7,
-      "time": "11:12"
+      "time": "11:12",
+      "userId": 3
     },
     {
       "id": 2,
@@ -88,7 +110,8 @@
       "quantity": 4,
       "totalCents": 7200,
       "boughtDaysAgo": 6,
-      "time": "16:40"
+      "time": "16:40",
+      "userId": 3
     },
     {
       "id": 3,
@@ -96,7 +119,8 @@
       "quantity": 1,
       "totalCents": 1800,
       "boughtDaysAgo": 5,
-      "time": "22:05"
+      "time": "22:05",
+      "userId": 2
     },
     {
       "id": 4,
@@ -104,7 +128,8 @@
       "quantity": 2,
       "totalCents": 4400,
       "boughtDaysAgo": 4,
-      "time": "13:30"
+      "time": "13:30",
+      "userId": 3
     },
     {
       "id": 5,
@@ -112,7 +137,8 @@
       "quantity": 6,
       "totalCents": 21000,
       "boughtDaysAgo": 3,
-      "time": "10:15"
+      "time": "10:15",
+      "userId": 3
     },
     {
       "id": 6,
@@ -120,7 +146,8 @@
       "quantity": 2,
       "totalCents": 7000,
       "boughtDaysAgo": 3,
-      "time": "12:00"
+      "time": "12:00",
+      "userId": 2
     },
     {
       "id": 7,
@@ -128,7 +155,8 @@
       "quantity": 1,
       "totalCents": 0,
       "boughtDaysAgo": 2,
-      "time": "14:00"
+      "time": "14:00",
+      "userId": 3
     },
     {
       "id": 8,
@@ -136,7 +164,8 @@
       "quantity": 3,
       "totalCents": 5700,
       "boughtDaysAgo": 1,
-      "time": "19:45"
+      "time": "19:45",
+      "userId": 3
     }
   ]
 }

@@ -1,3 +1,4 @@
+import './env'; // first: loads .env before any module reads process.env
 import 'reflect-metadata';
 import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import { NestFactory, Reflector } from '@nestjs/core';
@@ -26,9 +27,12 @@ async function bootstrap() {
   const config = new DocumentBuilder()
     .setTitle('Dogodki API')
     .setDescription('Demo aplikacija za predmet Razvoj spletnih rešitev')
-    .setVersion('be-s3')
+    .setVersion('be-s4')
+    .addBearerAuth() // "Authorize" button: paste the accessToken from /auth/login
     .build();
-  SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, config));
+  SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, config), {
+    swaggerOptions: { persistAuthorization: true },
+  });
 
   const port = Number(process.env.PORT ?? 3000);
   await app.listen(port);

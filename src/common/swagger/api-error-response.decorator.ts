@@ -23,6 +23,7 @@ export function ApiErrorResponse(status: HttpStatus, message: string, path: stri
 
 const ERROR_NAMES: Partial<Record<HttpStatus, string>> = {
   [HttpStatus.BAD_REQUEST]: 'Bad Request',
+  [HttpStatus.UNAUTHORIZED]: 'Unauthorized',
   [HttpStatus.NOT_FOUND]: 'Not Found',
   [HttpStatus.CONFLICT]: 'Conflict',
 };

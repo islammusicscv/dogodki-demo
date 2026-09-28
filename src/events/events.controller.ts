@@ -1,7 +1,10 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Patch, Post, Query, Res } from '@nestjs/common';
-import { ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import {
+  Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Patch, Post, Query, Res, UseGuards,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
 import { ApiErrorResponse } from '../common/swagger/api-error-response.decorator';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { EventsService } from './events.service';
 import { Event } from './event.entity';
 import { CreateEventDto } from './dto/create-event.dto';
@@ -32,7 +35,11 @@ export class EventsController {
     return this.eventsService.findOne(id);
   }
 
+  // Changing events requires a logged-in user (which role: BE sklop 5).
   @Post()
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiErrorResponse(HttpStatus.UNAUTHORIZED, 'Unauthorized', '/events')
   @ApiCreatedResponse({ type: Event })
   @ApiErrorResponse(HttpStatus.BAD_REQUEST, 'capacity must be an integer number', '/events')
   create(@Body() dto: CreateEventDto) {
@@ -40,6 +47,9 @@ export class EventsController {
   }
 
   @Patch(':id')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiErrorResponse(HttpStatus.UNAUTHORIZED, 'Unauthorized', '/events/2')
   @ApiOkResponse({ type: Event })
   @ApiErrorResponse(HttpStatus.BAD_REQUEST, 'capacity must not be less than 1', '/events/2')
   @ApiErrorResponse(HttpStatus.NOT_FOUND, 'Event 999 not found', '/events/999')
@@ -49,6 +59,9 @@ export class EventsController {
 
   // 204 No Content: deleted, nothing to send back
   @Delete(':id')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiErrorResponse(HttpStatus.UNAUTHORIZED, 'Unauthorized', '/events/9')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiNoContentResponse()
   @ApiErrorResponse(HttpStatus.NOT_FOUND, 'Event 999 not found', '/events/999')

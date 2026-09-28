@@ -5,6 +5,9 @@ import { relativeDate } from './relative-date';
 import { Event } from '../events/event.entity';
 import { Ticket } from '../tickets/ticket.entity';
 import { generateTicketCode } from '../tickets/ticket-code';
+import { User } from '../users/user.entity';
+import { BCRYPT_ROUNDS } from '../users/users.service';
+import { hash } from 'bcryptjs';
 
 // Fills an empty database from seed.json on startup.
 // For a fresh start: npm run reset (deletes dogodki.db), then start the app again.
@@ -15,6 +18,17 @@ export class SeedService implements OnApplicationBootstrap {
   async onApplicationBootstrap() {
     if ((await this.dataSource.getRepository(Event).count()) > 0) return;
     const seed = JSON.parse(readFileSync('seed.json', 'utf8'));
+    // Development users: plain passwords in seed.json, only the hash in the database.
+    const users = await Promise.all(
+      seed.users.map(async (u: { id: number; email: string; password: string; role: string }) => ({
+        id: u.id,
+        email: u.email,
+        passwordHash: await hash(u.password, BCRYPT_ROUNDS),
+        role: u.role,
+        createdAt: new Date().toISOString(),
+      })),
+    );
+    await this.dataSource.getRepository(User).insert(users);
     const events = seed.events.map(
       ({ startsInDays, time, ...e }: { id: number; startsInDays: number; time: string }) => ({
         ...e,

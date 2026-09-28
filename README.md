@@ -13,6 +13,7 @@ Potrebuješ Git in Node.js 22.22 ali novejši (priporočeno 24 LTS).
 git clone https://github.com/islammusicscv/dogodki-demo.git
 cd dogodki-demo
 npm install
+cp .env.example .env      # od be-s4; Windows: copy .env.example .env
 npm run start
 ```
 
@@ -26,7 +27,7 @@ Za svež začetek: `npm run reset` (izbriše `dogodki.db`), nato `npm run start`
 
 Datumi v `seed.json` so relativni (npr. `"startsInDays": 45, "time": "19:00"`): ob ustvarjanju baze se izračunajo
 od današnjega dne, zato so dogodki vedno v prihodnosti in so pri vsakem drugačni. `SEED_DATE=2026-10-01` izhodišče zamrzne
-(uporabljajo ga preizkusi in posnetki za predavanja).
+(uporabljajo ga preizkusi in posnetki za predavanja; lahko ga vpišeš tudi v `.env`).
 
 Windows (PowerShell): če `npm` javi napako o izvajanju skript, enkrat poženi
 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` ali uporabljaj `npm.cmd`.
@@ -46,6 +47,19 @@ curl -i http://localhost:3000/events
 | `be-s1` | moduli, controllerji, servisi, repository; CRUD `/events`, vstopnice (branje), gnezdena pot, query parameter |
 | `be-s2` | DTO-ji, class-validator, globalni `ValidationPipe`, `ParseIntPipe`, custom validator `@IsInFuture`, nakup vstopnic (cena na strežniku, 409 ob razprodaji) |
 | `be-s3` | serializacija (koda vstopnice vidna samo kupcu), status kode (201, 204), enotna oblika napak, paginacija `GET /events?page=&limit=` z `X-Total-Count`, Swagger na `/docs`. **Pobriši bazo (`npm run reset`)** (nov stolpec). |
+| `be-s4` | uporabniki, registracija in prijava (bcrypt, JWT), `GET /auth/me`, nakup samo s prijavo, `GET /tickets/me` (s kodami), spreminjanje dogodkov samo s prijavo. **Pobriši bazo (`npm run reset`)** in **ustvari `.env`** (`cp .env.example .env`). |
+
+## Uporabniki za razvoj (od `be-s4`)
+
+| E-pošta | Geslo | Vloga |
+|---|---|---|
+| `admin@dogodki.test` | `dogodki-admin` | admin |
+| `organizator@dogodki.test` | `dogodki-org` | organizer |
+| `obiskovalec@dogodki.test` | `dogodki-obisk` | visitor |
+
+Gesla so v `seed.json` samo zato, ker je to demo za razvoj; v bazi je le bcrypt hash.
+Prijava: `POST /auth/login`, nato žeton v glavi `Authorization: Bearer <accessToken>`
+(v `/docs` gumb **Authorize**).
 
 ## Struktura
 
@@ -53,6 +67,8 @@ curl -i http://localhost:3000/events
 src/
 ├── main.ts              # zagon aplikacije
 ├── app.module.ts        # korenski modul: baza + moduli
+├── auth/               # prijava, registracija, JWT strategy, guard, @CurrentUser
+├── users/              # uporabniki: entity, service
 ├── common/             # skupno: validators/, filters/ (oblika napak), dto/ (napaka, paginacija)
 ├── events/              # dogodki: entity, dto/, controller, service, module
 ├── tickets/             # vstopnice: entity, dto/, controller, service, module
