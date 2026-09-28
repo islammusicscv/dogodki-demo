@@ -51,6 +51,21 @@ curl -i http://localhost:3000/events
 | `be-s5` | vloge (RolesGuard, `@Roles`), lastništvo dogodkov (organizator ureja samo svoje), 403, admin: `GET /users`, `PATCH /users/:id/role`. **Izbriši `dogodki.db`.** |
 | `be-s6` | iskanje `GET /events?q=` (parametrizirano), CORS (seznam dovoljenih izvorov), helmet, konfiguracija v `src/config.ts` (razvoj/produkcija), atomarna rezervacija sedežev, `availableSeats`. **Pobriši bazo (`npm run reset`)** in **posodobi `.env`** (nov ključ `CORS_ORIGINS`). |
 
+## Frontend (od `fe-s1`)
+
+Spletni vmesnik (React + TypeScript) je v mapi `web/`. Teče proti temu API-ju (zato mora API teči):
+
+```bash
+# 1) v korenu poženi API (npm run start)
+# 2) v novem terminalu:
+cd web
+npm install
+cp .env.example .env      # Windows: copy .env.example .env
+npm run dev               # http://localhost:5173
+```
+
+Dev strežnik mora teči na vratih 5173, ker API v `CORS_ORIGINS` dovoli prav ta izvor.
+
 ## Uporabniki za razvoj (od `be-s4`)
 
 | E-pošta | Geslo | Vloga |
