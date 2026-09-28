@@ -66,6 +66,11 @@ npm run dev               # http://localhost:5173
 
 Dev strežnik mora teči na vratih 5173, ker API v `CORS_ORIGINS` dovoli prav ta izvor.
 
+| Tag | Kaj prinese |
+|---|---|
+| `fe-s1` | React + TypeScript, tipiziran API klient (`apiGet<T>`), seznam in detajl dogodkov. |
+| `fe-s2` | komponente s `children` (`Layout`, `Badge`), razvrščanje seznama (nova tabela, ne mutacija), detajl: odvisnost `[id]`, samodejna osvežitev prostih mest z `setInterval` + cleanup, naslov zavihka. |
+
 ## Uporabniki za razvoj (od `be-s4`)
 
 | E-pošta | Geslo | Vloga |

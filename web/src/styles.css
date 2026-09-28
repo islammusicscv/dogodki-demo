@@ -39,3 +39,18 @@ dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 24px; margi
 dt { color: var(--muted); }
 dd { margin: 0; font-weight: 600; }
 article h1 { margin-bottom: 4px; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.sort { display: flex; align-items: center; gap: 6px; }
+.sort button {
+  font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 999px;
+  border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer;
+}
+.sort button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.detail { display: grid; grid-template-columns: 1fr 260px; gap: 32px; align-items: start; }
+.detail aside { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.detail aside h2 { font-size: 16px; margin: 0 0 8px; }
+.links { list-style: none; margin: 0; padding: 0; }
+.links li { padding: 6px 0; border-top: 1px solid var(--line); }
+.links li:first-child { border-top: 0; }
+.links a { color: var(--ink); }
+.small { font-size: 13px; }

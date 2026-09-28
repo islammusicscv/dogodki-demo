@@ -1,9 +1,10 @@
 import { Link } from 'react-router';
 import type { Dogodek } from '../api/types';
 import { formatDateTime, formatPrice } from '../format';
+import { Badge } from './Badge';
 
 // The props interface: exactly what this component needs, nothing more.
-// If the parent passes the wrong shape, TypeScript stops us before the browser does.
+// Props are READ-ONLY: EventCard displays `event`, it never changes it.
 interface EventCardProps {
   event: Dogodek;
 }
@@ -17,9 +18,9 @@ export function EventCard({ event }: EventCardProps) {
       <p>{formatDateTime(event.startsAt)}</p>
       <p className="row">
         <span>{event.ticketPriceCents === 0 ? 'Brezplačno' : formatPrice(event.ticketPriceCents)}</span>
-        <span className={soldOut ? 'badge badge-red' : 'badge badge-green'}>
+        <Badge tone={soldOut ? 'red' : 'green'}>
           {soldOut ? 'Razprodano' : `${event.availableSeats} prostih mest`}
-        </span>
+        </Badge>
       </p>
     </Link>
   );
