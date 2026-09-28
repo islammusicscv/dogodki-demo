@@ -18,6 +18,12 @@
       "email": "obiskovalec@dogodki.test",
       "password": "dogodki-obisk",
       "role": "visitor"
+    },
+    {
+      "id": 4,
+      "email": "organizator2@dogodki.test",
+      "password": "dogodki-org2",
+      "role": "organizer"
     }
   ],
   "events": [
@@ -28,7 +34,8 @@
       "startsInDays": 45,
       "time": "19:00",
       "capacity": 300,
-      "ticketPriceCents": 1800
+      "ticketPriceCents": 1800,
+      "organizerId": 2
     },
     {
       "id": 2,
@@ -37,7 +44,8 @@
       "startsInDays": 53,
       "time": "09:00",
       "capacity": 60,
-      "ticketPriceCents": 0
+      "ticketPriceCents": 0,
+      "organizerId": 2
     },
     {
       "id": 3,
@@ -46,7 +54,8 @@
       "startsInDays": 61,
       "time": "20:00",
       "capacity": 250,
-      "ticketPriceCents": 2200
+      "ticketPriceCents": 2200,
+      "organizerId": 2
     },
     {
       "id": 4,
@@ -55,7 +64,8 @@
       "startsInDays": 66,
       "time": "18:00",
       "capacity": 150,
-      "ticketPriceCents": 500
+      "ticketPriceCents": 500,
+      "organizerId": 2
     },
     {
       "id": 5,
@@ -64,7 +74,8 @@
       "startsInDays": 81,
       "time": "20:30",
       "capacity": 1400,
-      "ticketPriceCents": 3500
+      "ticketPriceCents": 3500,
+      "organizerId": 4
     },
     {
       "id": 6,
@@ -73,7 +84,8 @@
       "startsInDays": 110,
       "time": "17:00",
       "capacity": 500,
-      "ticketPriceCents": 1200
+      "ticketPriceCents": 1200,
+      "organizerId": 4
     },
     {
       "id": 7,
@@ -82,7 +94,8 @@
       "startsInDays": 130,
       "time": "19:30",
       "capacity": 400,
-      "ticketPriceCents": 1900
+      "ticketPriceCents": 1900,
+      "organizerId": 4
     },
     {
       "id": 8,
@@ -91,7 +104,8 @@
       "startsInDays": 167,
       "time": "10:00",
       "capacity": 1000,
-      "ticketPriceCents": 1000
+      "ticketPriceCents": 1000,
+      "organizerId": 4
     }
   ],
   "tickets": [
@@ -120,7 +134,7 @@
       "totalCents": 1800,
       "boughtDaysAgo": 5,
       "time": "22:05",
-      "userId": 2
+      "userId": 3
     },
     {
       "id": 4,
@@ -147,7 +161,7 @@
       "totalCents": 7000,
       "boughtDaysAgo": 3,
       "time": "12:00",
-      "userId": 2
+      "userId": 3
     },
     {
       "id": 7,

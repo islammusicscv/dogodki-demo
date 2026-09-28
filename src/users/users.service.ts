@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { hash } from 'bcryptjs';
 import { Repository } from 'typeorm';
@@ -33,5 +33,21 @@ export class UsersService {
         createdAt: new Date().toISOString(),
       }),
     );
+  }
+
+  findAll() {
+    return this.repo.find({ order: { id: 'ASC' } });
+  }
+
+  // Only an admin calls this (RolesGuard). The new role is in the body,
+  // but WHO may change it is decided by the role in the token.
+  async changeRole(id: number, role: Role, adminId: number) {
+    if (id === adminId) {
+      // an admin who demotes himself could leave the system without any admin
+      throw new ForbiddenException('You cannot change your own role');
+    }
+    const user = await this.findOne(id);
+    user.role = role;
+    return this.repo.save(user);
   }
 }

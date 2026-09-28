@@ -48,6 +48,7 @@ curl -i http://localhost:3000/events
 | `be-s2` | DTO-ji, class-validator, globalni `ValidationPipe`, `ParseIntPipe`, custom validator `@IsInFuture`, nakup vstopnic (cena na strežniku, 409 ob razprodaji) |
 | `be-s3` | serializacija (koda vstopnice vidna samo kupcu), status kode (201, 204), enotna oblika napak, paginacija `GET /events?page=&limit=` z `X-Total-Count`, Swagger na `/docs`. **Pobriši bazo (`npm run reset`)** (nov stolpec). |
 | `be-s4` | uporabniki, registracija in prijava (bcrypt, JWT), `GET /auth/me`, nakup samo s prijavo, `GET /tickets/me` (s kodami), spreminjanje dogodkov samo s prijavo. **Pobriši bazo (`npm run reset`)** in **ustvari `.env`** (`cp .env.example .env`). |
+| `be-s5` | vloge (RolesGuard, `@Roles`), lastništvo dogodkov (organizator ureja samo svoje), 403, admin: `GET /users`, `PATCH /users/:id/role`. **Izbriši `dogodki.db`.** |
 
 ## Uporabniki za razvoj (od `be-s4`)
 
@@ -56,10 +57,25 @@ curl -i http://localhost:3000/events
 | `admin@dogodki.test` | `dogodki-admin` | admin |
 | `organizator@dogodki.test` | `dogodki-org` | organizer |
 | `obiskovalec@dogodki.test` | `dogodki-obisk` | visitor |
+| `organizator2@dogodki.test` | `dogodki-org2` | organizer (od `be-s5`) |
 
 Gesla so v `seed.json` samo zato, ker je to demo za razvoj; v bazi je le bcrypt hash.
 Prijava: `POST /auth/login`, nato žeton v glavi `Authorization: Bearer <accessToken>`
 (v `/docs` gumb **Authorize**).
+
+## Kdo sme kaj (od `be-s5`)
+
+| Zahteva | visitor | organizer | admin |
+|---|---|---|---|
+| `GET /events`, `GET /events/:id` | ✓ (tudi brez prijave) | ✓ | ✓ |
+| `POST /events` | 403 | ✓ (postane lastnik) | ✓ |
+| `PATCH /events/:id` | 403 | samo svoje (sicer 403) | ✓ |
+| `DELETE /events/:id` | 403 | 403 | ✓ |
+| `POST /events/:id/tickets` | ✓ | 403 | 403 |
+| `GET /tickets/me` | ✓ | ✓ | ✓ |
+| `GET /users`, `PATCH /users/:id/role` | 403 | 403 | ✓ |
+
+Brez žetona je odgovor 401, z žetonom brez pravice 403. Nova vloga velja od naslednje prijave.
 
 ## Struktura
 

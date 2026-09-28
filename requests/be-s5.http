@@ -1,0 +1,119 @@
+# Dogodki API — zahteve za BE sklop 5 (avtorizacija: vloge, lastništvo, 403)
+# Pozor: ob prehodu z be-s4 izbriši dogodki.db (dogodki imajo organizerId, nov uporabnik organizator2).
+# Dogodki 1–4 pripadajo organizator@, dogodki 5–8 organizator2@.
+
+@base = http://localhost:3000
+
+# @name admin
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@dogodki.test", "password": "dogodki-admin" }
+
+###
+# @name org
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "organizator@dogodki.test", "password": "dogodki-org" }
+
+###
+# @name visitor
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "obiskovalec@dogodki.test", "password": "dogodki-obisk" }
+
+###
+@admin = {{admin.response.body.accessToken}}
+@org = {{org.response.body.accessToken}}
+@visitor = {{visitor.response.body.accessToken}}
+
+### Obiskovalec ustvari dogodek → 403 (vloga)
+POST {{base}}/events
+Content-Type: application/json
+Authorization: Bearer {{visitor}}
+
+{ "title": "Nov koncert", "venue": "Kino Šiška", "startsAt": "2030-06-01T19:00:00.000Z", "capacity": 50, "ticketPriceCents": 1000 }
+
+### Organizator ustvari dogodek → 201, organizerId je njegov id
+POST {{base}}/events
+Content-Type: application/json
+Authorization: Bearer {{org}}
+
+{ "title": "Nov koncert", "venue": "Kino Šiška", "startsAt": "2030-06-01T19:00:00.000Z", "capacity": 50, "ticketPriceCents": 1000 }
+
+### Organizator poskusi podtakniti lastnika → 400 "property organizerId should not exist"
+POST {{base}}/events
+Content-Type: application/json
+Authorization: Bearer {{org}}
+
+{ "title": "Tuj dogodek", "venue": "X", "startsAt": "2030-06-01T19:00:00.000Z", "capacity": 5, "ticketPriceCents": 0, "organizerId": 4 }
+
+### Organizator ureja SVOJ dogodek → 200
+PATCH {{base}}/events/1
+Content-Type: application/json
+Authorization: Bearer {{org}}
+
+{ "capacity": 320 }
+
+### Organizator ureja TUJ dogodek → 403 (lastništvo)
+PATCH {{base}}/events/5
+Content-Type: application/json
+Authorization: Bearer {{org}}
+
+{ "capacity": 320 }
+
+### Neobstoječ dogodek → 404 (najprej obstoj, šele nato lastništvo)
+PATCH {{base}}/events/999
+Content-Type: application/json
+Authorization: Bearer {{org}}
+
+{ "capacity": 320 }
+
+### Admin ureja katerikoli dogodek → 200
+PATCH {{base}}/events/5
+Content-Type: application/json
+Authorization: Bearer {{admin}}
+
+{ "capacity": 321 }
+
+### Organizator briše → 403 (briše samo admin)
+DELETE {{base}}/events/1
+Authorization: Bearer {{org}}
+
+### Admin briše → 204
+DELETE {{base}}/events/8
+Authorization: Bearer {{admin}}
+
+### Organizator kupuje vstopnice → 403 (kupujejo obiskovalci)
+POST {{base}}/events/1/tickets
+Content-Type: application/json
+Authorization: Bearer {{org}}
+
+{ "quantity": 1 }
+
+### Seznam uporabnikov: samo admin → 200 (obiskovalec dobi 403)
+GET {{base}}/users
+Authorization: Bearer {{admin}}
+
+### Admin obiskovalca naredi za organizatorja → 200
+PATCH {{base}}/users/3/role
+Content-Type: application/json
+Authorization: Bearer {{admin}}
+
+{ "role": "organizer" }
+
+### Stari žeton obiskovalca ima še vedno "role": "visitor" → 403, dokler se ne prijavi znova
+POST {{base}}/events
+Content-Type: application/json
+Authorization: Bearer {{visitor}}
+
+{ "title": "Nov koncert", "venue": "Kino Šiška", "startsAt": "2030-06-01T19:00:00.000Z", "capacity": 50, "ticketPriceCents": 1000 }
+
+### Admin sam sebi ne more spremeniti vloge → 403
+PATCH {{base}}/users/1/role
+Content-Type: application/json
+Authorization: Bearer {{admin}}
+
+{ "role": "visitor" }

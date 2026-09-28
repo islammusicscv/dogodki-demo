@@ -27,7 +27,7 @@ async function bootstrap() {
   const config = new DocumentBuilder()
     .setTitle('Dogodki API')
     .setDescription('Demo aplikacija za predmet Razvoj spletnih rešitev')
-    .setVersion('be-s4')
+    .setVersion('be-s5')
     .addBearerAuth() // "Authorize" button: paste the accessToken from /auth/login
     .build();
   SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, config), {

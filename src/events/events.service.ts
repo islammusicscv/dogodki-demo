@@ -1,10 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Event } from './event.entity';
 import { CreateEventDto } from './dto/create-event.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
 import { FindEventsQueryDto } from './dto/find-events-query.dto';
+import type { AuthUser } from '../auth/jwt.strategy';
 
 @Injectable()
 export class EventsService {
@@ -30,13 +31,23 @@ export class EventsService {
     return event;
   }
 
-  create(dto: CreateEventDto) {
-    return this.repo.save(this.repo.create(dto));
+  // The organizer is the logged-in user, never a field from the request body.
+  create(dto: CreateEventDto, user: AuthUser) {
+    return this.repo.save(this.repo.create({ ...dto, organizerId: user.id }));
   }
 
-  async update(id: number, dto: UpdateEventDto) {
-    const event = await this.findOne(id);
+  async update(id: number, dto: UpdateEventDto, user: AuthUser) {
+    const event = await this.findOne(id); // 404 first: the event must exist
+    this.assertCanManage(event, user); // then 403: is it yours?
     return this.repo.save(this.repo.merge(event, dto));
+  }
+
+  // Ownership depends on data (event.organizerId), so it is checked here,
+  // in the service, and not in a guard (a guard sees only the request).
+  private assertCanManage(event: Event, user: AuthUser) {
+    if (user.role !== 'admin' && event.organizerId !== user.id) {
+      throw new ForbiddenException('You can only change your own events');
+    }
   }
 
   async remove(id: number) {

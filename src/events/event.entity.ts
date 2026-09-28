@@ -25,6 +25,11 @@ export class Event {
   capacity: number;
 
   // Money is stored in cents (integer): 1800 = 18,00 EUR
+  // Who created the event. Only this organizer (or an admin) may change it.
+  @ApiProperty({ example: 2 })
+  @Column()
+  organizerId: number;
+
   @ApiProperty({ example: 1800, description: 'cena v centih' })
   @Column()
   ticketPriceCents: number;
