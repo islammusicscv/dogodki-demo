@@ -1,13 +1,24 @@
-import './env'; // first: loads .env before any module reads process.env
 import 'reflect-metadata';
 import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import { NestFactory, Reflector } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import helmet from 'helmet';
+import { config } from './config'; // validated at import: exits if something is missing
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  // Security headers (and no "X-Powered-By: Express").
+  app.use(helmet());
+
+  // CORS: which browser origins (frontends) may call this API.
+  // Tokens travel in the Authorization header, not in cookies, so no credentials.
+  app.enableCors({
+    origin: config.corsOrigins, // an exact list, never '*' for a private API
+    exposedHeaders: ['X-Total-Count'], // otherwise JavaScript cannot read it
+  });
 
   // IN: every @Body(), @Query() and @Param() typed with a DTO class is validated
   // before it reaches a controller method.
@@ -24,18 +35,17 @@ async function bootstrap() {
   app.useGlobalFilters(new HttpExceptionFilter());
 
   // API documentation, generated from controllers and DTOs: http://localhost:3000/docs
-  const config = new DocumentBuilder()
+  const docs = new DocumentBuilder()
     .setTitle('Dogodki API')
     .setDescription('Demo aplikacija za predmet Razvoj spletnih rešitev')
-    .setVersion('be-s5')
+    .setVersion('be-s6')
     .addBearerAuth() // "Authorize" button: paste the accessToken from /auth/login
     .build();
-  SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, config), {
+  SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, docs), {
     swaggerOptions: { persistAuthorization: true },
   });
 
-  const port = Number(process.env.PORT ?? 3000);
-  await app.listen(port);
-  console.log(`Dogodki API: http://localhost:${port}  (docs: /docs)`);
+  await app.listen(config.port);
+  console.log(`Dogodki API: http://localhost:${config.port}  (docs: /docs)`);
 }
 bootstrap();

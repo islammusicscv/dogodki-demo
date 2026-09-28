@@ -1,0 +1,56 @@
+# Dogodki API — zahteve za BE sklop 6 (varnost in meja zaupanja)
+# Pozor: ob prehodu z be-s5 izbriši dogodki.db (dogodki imajo soldSeats) in
+# posodobi .env (nov ključ CORS_ORIGINS; glej .env.example).
+
+@base = http://localhost:3000
+
+### Iskanje po naslovu in prizorišču → 200
+GET {{base}}/events?q=jazz
+
+### Apostrof je navaden znak → 200, 0 zadetkov (ne 500)
+GET {{base}}/events?q=Jazz%27s
+
+### Poskus SQL injectiona → 200, 0 zadetkov (vnos je parameter, ne SQL)
+GET {{base}}/events?q=%27%20OR%201%3D1)%20--
+
+### "%" je iskani znak, ne "karkoli" → 0 zadetkov
+GET {{base}}/events?q=%25
+
+### Predolg iskalni niz → 400
+GET {{base}}/events?q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+
+### Dogodek z availableSeats (izračunano na strežniku)
+GET {{base}}/events/1
+
+### CORS preflight z dovoljenega izvora → Access-Control-Allow-Origin: http://localhost:5173
+OPTIONS {{base}}/events
+Origin: http://localhost:5173
+Access-Control-Request-Method: POST
+Access-Control-Request-Headers: authorization,content-type
+
+### CORS preflight s tujega izvora → BREZ Access-Control-Allow-Origin (brskalnik zavrne)
+OPTIONS {{base}}/events
+Origin: https://napadalec.example
+Access-Control-Request-Method: POST
+
+### Varnostni headerji (helmet), brez X-Powered-By
+GET {{base}}/health
+
+###
+# @name org
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "organizator@dogodki.test", "password": "dogodki-org" }
+
+###
+@org = {{org.response.body.accessToken}}
+
+### Kapaciteta pod številom prodanih → 409
+PATCH {{base}}/events/1
+Content-Type: application/json
+Authorization: Bearer {{org}}
+
+{ "capacity": 3 }
+
+# Zadnji sedeži pri sočasnih nakupih: glej README (poskus s 200 hkratnimi zahtevami).

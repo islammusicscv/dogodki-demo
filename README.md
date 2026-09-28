@@ -49,6 +49,7 @@ curl -i http://localhost:3000/events
 | `be-s3` | serializacija (koda vstopnice vidna samo kupcu), status kode (201, 204), enotna oblika napak, paginacija `GET /events?page=&limit=` z `X-Total-Count`, Swagger na `/docs`. **Pobriši bazo (`npm run reset`)** (nov stolpec). |
 | `be-s4` | uporabniki, registracija in prijava (bcrypt, JWT), `GET /auth/me`, nakup samo s prijavo, `GET /tickets/me` (s kodami), spreminjanje dogodkov samo s prijavo. **Pobriši bazo (`npm run reset`)** in **ustvari `.env`** (`cp .env.example .env`). |
 | `be-s5` | vloge (RolesGuard, `@Roles`), lastništvo dogodkov (organizator ureja samo svoje), 403, admin: `GET /users`, `PATCH /users/:id/role`. **Izbriši `dogodki.db`.** |
+| `be-s6` | iskanje `GET /events?q=` (parametrizirano), CORS (seznam dovoljenih izvorov), helmet, konfiguracija v `src/config.ts` (razvoj/produkcija), atomarna rezervacija sedežev, `availableSeats`. **Pobriši bazo (`npm run reset`)** in **posodobi `.env`** (nov ključ `CORS_ORIGINS`). |
 
 ## Uporabniki za razvoj (od `be-s4`)
 
@@ -77,6 +78,23 @@ Prijava: `POST /auth/login`, nato žeton v glavi `Authorization: Bearer <accessT
 
 Brez žetona je odgovor 401, z žetonom brez pravice 403. Nova vloga velja od naslednje prijave.
 
+## Konfiguracija (od `be-s6`)
+
+Vse nastavitve so v `src/config.ts`. V razvoju se preberejo iz `.env`; spremenljivka, ki je že nastavljena v okolju, ima prednost:
+
+```bash
+JWT_SECRET=drug-kljuc-za-preizkus-1234567890abcd npm run start      # macOS / Linux
+```
+
+S `NODE_ENV=production` se `.env` ne bere; vse mora biti nastavljeno v okolju strežnika, `JWT_SECRET` vsaj 32 znakov.
+
+| Ključ | Pomen | Privzeto |
+|---|---|---|
+| `JWT_SECRET` | ključ za podpis žetonov | (obvezno) |
+| `JWT_EXPIRES_IN` | veljavnost žetona | `1h` |
+| `CORS_ORIGINS` | dovoljeni izvori frontenda, ločeni z vejico | `http://localhost:5173` |
+| `PORT`, `DB_PATH` | port, datoteka baze | `3000`, `dogodki.db` |
+
 ## Struktura
 
 ```
@@ -85,6 +103,7 @@ src/
 ├── app.module.ts        # korenski modul: baza + moduli
 ├── auth/               # prijava, registracija, JWT strategy, guard, @CurrentUser
 ├── users/              # uporabniki: entity, service
+├── config.ts           # vse nastavitve na enem mestu (od be-s6)
 ├── common/             # skupno: validators/, filters/ (oblika napak), dto/ (napaka, paginacija)
 ├── events/              # dogodki: entity, dto/, controller, service, module
 ├── tickets/             # vstopnice: entity, dto/, controller, service, module

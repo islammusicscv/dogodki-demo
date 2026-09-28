@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Exclude, Expose } from 'class-transformer';
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity()
@@ -23,6 +24,18 @@ export class Event {
   @ApiProperty({ example: 300 })
   @Column()
   capacity: number;
+
+  // How many seats are sold. Changed ONLY by EventsService.reserveSeats (atomic).
+  @Exclude()
+  @Column({ default: 0 })
+  soldSeats: number;
+
+  // Computed for the client (wireframe S0-9): not a column.
+  @ApiProperty({ example: 294 })
+  @Expose()
+  get availableSeats(): number {
+    return this.capacity - this.soldSeats;
+  }
 
   // Money is stored in cents (integer): 1800 = 18,00 EUR
   // Who created the event. Only this organizer (or an admin) may change it.

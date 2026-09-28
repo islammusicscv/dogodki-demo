@@ -31,20 +31,26 @@ export class TicketsService {
 
   async purchase(eventId: number, userId: number, dto: CreateTicketDto) {
     const event = await this.eventsService.findOne(eventId); // 404 if missing
-    const sold = await this.repo.sum('quantity', { eventId }) ?? 0;
-    if (sold + dto.quantity > event.capacity) {
+    // 1) Take the seats atomically (EventsService owns the event table).
+    if (!(await this.eventsService.reserveSeats(eventId, dto.quantity))) {
       throw new ConflictException(`Not enough seats for event ${eventId}`);
     }
-    // The price comes from the database, never from the client.
-    return this.repo.save(
-      this.repo.create({
-        eventId,
-        userId,
-        quantity: dto.quantity,
-        totalCents: dto.quantity * event.ticketPriceCents,
-        createdAt: new Date().toISOString(),
-        code: generateTicketCode(),
-      }),
-    );
+    // 2) Save the ticket. If that fails, give the seats back (compensation).
+    try {
+      return await this.repo.save(
+        this.repo.create({
+          eventId,
+          userId,
+          quantity: dto.quantity,
+          // The price comes from the database, never from the client.
+          totalCents: dto.quantity * event.ticketPriceCents,
+          createdAt: new Date().toISOString(),
+          code: generateTicketCode(),
+        }),
+      );
+    } catch (error) {
+      await this.eventsService.releaseSeats(eventId, dto.quantity);
+      throw error;
+    }
   }
 }

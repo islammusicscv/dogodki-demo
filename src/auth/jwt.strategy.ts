@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import type { Role } from '../users/user.entity';
+import { config } from '../config';
 
 // What we put into the token (and get back after verification).
 export type JwtPayload = { sub: number; email: string; role: Role };
@@ -12,9 +13,12 @@ export type AuthUser = { id: number; email: string; role: Role };
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor() {
     super({
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(), // Authorization: Bearer <token>
-      ignoreExpiration: false, // an expired token is rejected (401)
-      secretOrKey: process.env.JWT_SECRET!,
+      // Where the token is: header "Authorization: Bearer <token>"
+      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      // An expired token is rejected (401)
+      ignoreExpiration: false,
+      // The same secret that signed it (AuthModule)
+      secretOrKey: config.jwtSecret,
     });
   }
 

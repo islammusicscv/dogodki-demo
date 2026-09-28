@@ -35,7 +35,14 @@ export class SeedService implements OnApplicationBootstrap {
         startsAt: relativeDate(startsInDays, time),
       }),
     );
-    await this.dataSource.getRepository(Event).insert(events);
+    // soldSeats must match the seeded tickets
+    const sold = (id: number) =>
+      seed.tickets
+        .filter((t: { eventId: number }) => t.eventId === id)
+        .reduce((sum: number, t: { quantity: number }) => sum + t.quantity, 0);
+    await this.dataSource
+      .getRepository(Event)
+      .insert(events.map((e: { id: number }) => ({ ...e, soldSeats: sold(e.id) })));
     // Entry codes are secret, so they are not in seed.json
     // (the repository is public): generate them on startup.
     const tickets = seed.tickets.map(
