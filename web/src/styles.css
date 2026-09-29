@@ -9,7 +9,8 @@
   --ink: #1f2340;
   --muted: #6b7090;
   --line: #e3e5ef;
-  --orange: #ff6b35;
+  --orange: #ff6b35;   /* decoration only (borders): 2.7:1 on --bg is too weak for text */
+  --accent: #c2410c;   /* text and buttons: 4.9:1 on --bg, white on it 5.2:1 (WCAG AA) */
   --bg: #f7f8fc;
   --radius: 12px;
   --gap: 16px;
@@ -24,6 +25,15 @@ body {
   background: var(--bg);
 }
 h1 { font-size: 24px; margin: 0 0 12px; }
+/* Progressive enhancement: a browser that does not know text-wrap simply ignores it. */
+h1, h2 { text-wrap: balance; }
+
+/* Keyboard focus is always visible (WCAG 2.4.7). */
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* First Tab on the page: jump over the header straight to the content. */
+.skip-link { position: absolute; left: 16px; top: -100px; min-height: 44px; padding: 12px 16px; background: var(--ink); color: #fff; border-radius: 8px; z-index: 10; }
+.skip-link:focus { top: 8px; }
 a { color: var(--ink); }
 code { font-family: ui-monospace, Menlo, monospace; background: #eef0f7; padding: 2px 6px; border-radius: 4px; }
 .muted { color: var(--muted); }
@@ -51,7 +61,7 @@ header {
 .user .email { display: none; }                              /* phone: no room for it */
 nav { display: flex; gap: 16px; order: 3; width: 100%; }   /* phone: last, full width */
 nav a, .user a { color: var(--muted); text-decoration: none; font-weight: 600; }
-nav a.active, .user a.active { color: var(--orange); }
+nav a.active, .user a.active { color: var(--accent); }
 main { padding-bottom: 48px; }
 
 /* ---------- shared components ---------- */
@@ -61,7 +71,7 @@ main { padding-bottom: 48px; }
   border: 1px solid var(--line); background: #fff; color: var(--ink);
 }
 .btn:disabled { opacity: 0.6; cursor: default; }
-.btn-primary { background: var(--orange); border-color: var(--orange); color: #fff; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn-chip { min-height: 36px; padding: 6px 12px; border-radius: 999px; font-weight: 500; font-size: 14px; }
 .btn-chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .btn-link { min-height: 0; padding: 0; border: 0; background: none; font-weight: 400; text-decoration: underline; }
@@ -77,13 +87,16 @@ main { padding-bottom: 48px; }
   display: block; background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
   padding: 16px; text-decoration: none; color: inherit;
 }
-.card:hover { border-color: var(--orange); }
+/* Hover only where there is a mouse; on a phone :hover sticks after a tap. */
+@media (hover: hover) {
+  .card:hover { border-color: var(--orange); }
+}
 .card h2 { font-size: 18px; margin: 0 0 4px; }
 .card p { margin: 4px 0; }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; }
 .badge { font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
-.badge-green { background: #ddf3e6; color: #2e9e5b; }
-.badge-red { background: #fbe3e3; color: #d64545; }
+.badge-green { background: #ddf3e6; color: #1a6b3c; }   /* 5.6:1 (was #2e9e5b: 2.9:1) */
+.badge-red { background: #fbe3e3; color: #a12f2f; }     /* 5.8:1 (was #d64545: 3.6:1) */
 
 .state { padding: 16px; border-radius: 10px; background: #fff; border: 1px solid var(--line); }
 .state-error {
@@ -100,7 +113,17 @@ th { color: var(--muted); font-weight: 600; font-size: 14px; }
 /* ---------- events list ---------- */
 .toolbar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
 .sort { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.search { display: flex; gap: 8px; align-items: end; margin-bottom: 20px; }
+.search { display: grid; gap: 8px; align-items: end; margin-bottom: 20px; }
+/* Cross-browser: a new CSS feature with a fallback in the cascade.
+   Every browser understands the first line. A browser that knows if() (Chromium 137+)
+   takes the second: below 400px the "Počisti" button goes under the field.
+   A browser that does not know if() DROPS the whole second declaration and keeps
+   the first — side by side, still usable. Without the first line it would get no
+   columns at all. */
+.search {
+  grid-template-columns: 1fr auto;
+  grid-template-columns: if(media(width < 400px): 1fr; else: 1fr auto);
+}
 
 /* Grid: the number of columns is the layout decision. Phone: one. */
 .grid { display: grid; grid-template-columns: 1fr; gap: var(--gap); }
@@ -131,6 +154,15 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 
 /* ---------- login ---------- */
 .login { max-width: 360px; display: grid; gap: 14px; }
+
+/* ---------- touch screens: targets at least 44 × 44 px ---------- */
+/* pointer: coarse = the main pointer is a finger, whatever the width. */
+@media (pointer: coarse) {
+  .logo, nav a, .user a, .btn-link, td a { display: inline-flex; align-items: center; min-height: 44px; }
+  td a { min-width: 44px; }
+  .btn-chip { min-height: 44px; }
+  .links a { display: flex; align-items: center; min-height: 48px; padding: 4px 0; }
+}
 
 /* ---------- breakpoint 1: tablet and wider ---------- */
 @media (min-width: 640px) {

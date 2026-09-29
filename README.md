@@ -74,6 +74,7 @@ Dev strežnik mora teči na vratih 5173, ker API v `CORS_ORIGINS` dovoli prav ta
 | `fe-s4` | odzivna postavitev "mobile first" z dvema prelomoma (640 px, 960 px): seznam 1/2/3 stolpci (Grid), detajl s stranskim stolpcem od 960 px, glava s Flexbox, tabela vstopnic drsi znotraj okvirja; skupni komponenti `ui/Button` in `ui/Input` (posredujeta vse props, tudi `ref`), gumb »Počisti« pri iskanju. |
 | `fe-s4-tailwind` | stranska različica `fe-s4` (ni na glavni liniji; objavljena, ko jo pokažemo na predavanju): isti vmesnik, izgled s Tailwind CSS 4 (razredi v komponentah, `@theme` v `styles.css`). Za primerjavo z navadnim CSS. **V `web/` poženi `npm install`.** |
 | `fe-s5` | »Moji dogodki« (`/manage`, organizator svoje, admin vse), forma za nov dogodek (`/manage/new`) in urejanje (`/manage/:id`) z react-hook-form + zod (pravila kot `CreateEventDto`), cena v evrih → centi, med shranjevanjem onemogočen gumb, napake strežnika (400/403/409) v formi. **V `web/` poženi `npm install`** (nova paketa). Prijava: organizator iz tabele spodaj. |
+| `fe-s6` | cross-browser: nova CSS funkcija `if()` s fallbackom v kaskadi (iskalno polje), `text-wrap: balance` kot napredna izboljšava; naprave: `@media (pointer: coarse)` — tarče vsaj 44 × 44 px na zaslonu na dotik, `:hover` samo z miško; dostopnost (WCAG osnove): vidni fokus, povezava »Preskoči na vsebino«, kontrasti popravljeni na ≥ 4,5 : 1. Preizkusi v dveh brskalnikih (npr. Chrome in Firefox) in v DevTools → način naprave. |
 
 ## Uporabniki za razvoj (od `be-s4`)
 

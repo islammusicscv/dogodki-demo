@@ -13,6 +13,9 @@ export function Layout({ children }: LayoutProps) {
   const { user, logout } = useAuth();
   return (
     <div className="app">
+      <a href="#main" className="skip-link">
+        Preskoči na vsebino
+      </a>
       <header>
         <Link to="/" className="logo">
           Dogodki
@@ -37,7 +40,10 @@ export function Layout({ children }: LayoutProps) {
           )}
         </div>
       </header>
-      <main>{children}</main>
+      {/* tabIndex -1: the skip link can move focus here. */}
+      <main id="main" tabIndex={-1}>
+        {children}
+      </main>
     </div>
   );
 }
