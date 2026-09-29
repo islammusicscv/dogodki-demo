@@ -1,81 +1,85 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Link, useParams } from 'react-router';
-import { apiGet } from '../api/client';
-import type { Dogodek } from '../api/types';
+import { useQuery } from '@tanstack/react-query';
+import { ApiError } from '../api/client';
+import { eventQuery, eventsQuery } from '../api/queries';
+import { BuyTicket } from '../components/BuyTicket';
+import { ErrorMessage, Loading } from '../components/States';
 import { formatDateTime, formatPrice } from '../format';
 
 const REFRESH_MS = 10_000;
 
 export function EventDetailPage() {
+  // The id comes from the URL (/events/:id) — never "the first one in the list".
   const { id } = useParams();
-  const [event, setEvent] = useState<Dogodek | null>(null);
-  const [others, setOthers] = useState<Dogodek[]>([]);
-  const [refreshedAt, setRefreshedAt] = useState<Date | null>(null);
+  const eventId = Number(id);
 
-  // Effect 1 — depends on `id`.
-  // Clicking "Drugi dogodki" changes the URL but keeps THIS component mounted,
-  // so only a changed dependency makes the effect run again. With [] the page
-  // would keep showing the first event.
-  // It also refreshes free seats every 10 s. The returned function is the
-  // cleanup: React calls it before the next run (id changed) and on unmount.
-  useEffect(() => {
-    function load() {
-      apiGet<Dogodek>(`/events/${id}`).then((data) => {
-        setEvent(data);
-        setRefreshedAt(new Date());
-      });
-    }
-    load();
-    const timer = setInterval(load, REFRESH_MS);
-    return () => clearInterval(timer);
-  }, [id]);
+  // React Query replaces the hand-written effect from fe-s2: it loads, caches,
+  // refreshes every 10 s while the page is open and stops when it closes.
+  const event = useQuery({ ...eventQuery(eventId), refetchInterval: REFRESH_MS });
+  // Same key as on other pages: loaded once, then served from the cache.
+  const others = useQuery(eventsQuery());
 
-  // Effect 2 — independent data, loaded once.
   useEffect(() => {
-    apiGet<Dogodek[]>('/events').then(setOthers);
-  }, []);
-
-  // Effect 3 — keep the browser tab title in sync with what is shown.
-  useEffect(() => {
-    if (event === null) return;
-    document.title = `${event.title} · Dogodki`;
+    if (!event.data) return;
+    document.title = `${event.data.title} · Dogodki`;
     return () => {
       document.title = 'Dogodki';
     };
-  }, [event]);
+  }, [event.data]);
 
-  if (event === null) return <p role="status">Nalagam …</p>;
+  if (event.isPending) return <Loading />;
+  if (event.isError) {
+    if (event.error instanceof ApiError && event.error.status === 404) {
+      return (
+        <>
+          <h1>Dogodka ni</h1>
+          <p>
+            Dogodek {id} ne obstaja. <Link to="/">Nazaj na seznam</Link>
+          </p>
+        </>
+      );
+    }
+    return <ErrorMessage error={event.error} onRetry={() => event.refetch()} />;
+  }
 
+  const e = event.data;
   return (
     <div className="detail">
       <article>
-        <h1>{event.title}</h1>
-        <p className="muted">{event.venue}</p>
+        <h1>{e.title}</h1>
+        <p className="muted">{e.venue}</p>
         <dl>
           <dt>Kdaj</dt>
-          <dd>{formatDateTime(event.startsAt)}</dd>
+          <dd>{formatDateTime(e.startsAt)}</dd>
           <dt>Cena</dt>
-          <dd>{event.ticketPriceCents === 0 ? 'Brezplačno' : formatPrice(event.ticketPriceCents)}</dd>
+          <dd>{e.ticketPriceCents === 0 ? 'Brezplačno' : formatPrice(e.ticketPriceCents)}</dd>
           <dt>Prosta mesta</dt>
           <dd>
-            {event.availableSeats} od {event.capacity}
+            {e.availableSeats} od {e.capacity}
           </dd>
         </dl>
-        {refreshedAt && (
-          <p className="muted small">Osveženo ob {refreshedAt.toLocaleTimeString('sl-SI')}</p>
-        )}
+        <p className="muted small">
+          Osveženo ob {new Date(event.dataUpdatedAt).toLocaleTimeString('sl-SI')}
+          {event.isFetching && ' · osvežujem …'}
+        </p>
+        <BuyTicket event={e} />
       </article>
       <aside>
         <h2>Drugi dogodki</h2>
-        <ul className="links">
-          {others
-            .filter((other) => other.id !== event.id)
-            .map((other) => (
-              <li key={other.id}>
-                <Link to={`/events/${other.id}`}>{other.title}</Link>
-              </li>
-            ))}
-        </ul>
+        {others.isPending && <Loading />}
+        {others.isError && <ErrorMessage error={others.error} />}
+        {others.data && (
+          <ul className="links">
+            {others.data
+              .filter((other) => other.id !== e.id)
+              .map((other) => (
+                <li key={other.id}>
+                  <Link to={`/events/${other.id}`}>{other.title}</Link>
+                </li>
+              ))}
+          </ul>
+        )}
       </aside>
     </div>
   );

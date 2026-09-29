@@ -12,7 +12,7 @@ export interface Dogodek {
   availableSeats: number;
 }
 
-// A ticket as returned right after a purchase (with the entry code).
+// A ticket. `code` is the entry code: in the purchase response and in /tickets/me.
 export interface Vstopnica {
   id: number;
   eventId: number;
@@ -20,7 +20,16 @@ export interface Vstopnica {
   quantity: number;
   totalCents: number;
   createdAt: string;
-  code?: string; // only in the purchase response
+  code?: string;
+}
+
+export type Vloga = 'visitor' | 'organizer' | 'admin';
+
+// GET /auth/me
+export interface Uporabnik {
+  id: number;
+  email: string;
+  role: Vloga;
 }
 
 // The one shape of every error response from the API.

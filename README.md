@@ -70,6 +70,7 @@ Dev strežnik mora teči na vratih 5173, ker API v `CORS_ORIGINS` dovoli prav ta
 |---|---|
 | `fe-s1` | React + TypeScript, tipiziran API klient (`apiGet<T>`), seznam in detajl dogodkov. |
 | `fe-s2` | komponente s `children` (`Layout`, `Badge`), razvrščanje seznama (nova tabela, ne mutacija), detajl: odvisnost `[id]`, samodejna osvežitev prostih mest z `setInterval` + cleanup, naslov zavihka. |
+| `fe-s3` | stanja nalaganja, napake in praznega seznama, iskanje `?q=` v URL-ju (prejšnja zahteva se prekine z `AbortController`), React Query (`@tanstack/react-query`) za detajl in moje vstopnice, prijava (`/login`), nakup vstopnice z invalidacijo predpomnilnika, `/tickets`, stran 404. **V `web/` poženi `npm install`** (nov paket). Prijava: obiskovalec iz tabele spodaj. |
 
 ## Uporabniki za razvoj (od `be-s4`)
 

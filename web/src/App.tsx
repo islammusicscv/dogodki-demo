@@ -2,6 +2,9 @@ import { Route, Routes } from 'react-router';
 import { Layout } from './components/Layout';
 import { EventsPage } from './pages/EventsPage';
 import { EventDetailPage } from './pages/EventDetailPage';
+import { MyTicketsPage } from './pages/MyTicketsPage';
+import { LoginPage } from './pages/LoginPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 
 export function App() {
   return (
@@ -9,6 +12,10 @@ export function App() {
       <Routes>
         <Route path="/" element={<EventsPage />} />
         <Route path="/events/:id" element={<EventDetailPage />} />
+        <Route path="/tickets" element={<MyTicketsPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        {/* Anything else: a page, not a blank screen. */}
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Layout>
   );
