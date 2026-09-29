@@ -73,6 +73,7 @@ Dev strežnik mora teči na vratih 5173, ker API v `CORS_ORIGINS` dovoli prav ta
 | `fe-s3` | stanja nalaganja, napake in praznega seznama, iskanje `?q=` v URL-ju (prejšnja zahteva se prekine z `AbortController`), React Query (`@tanstack/react-query`) za detajl in moje vstopnice, prijava (`/login`), nakup vstopnice z invalidacijo predpomnilnika, `/tickets`, stran 404. **V `web/` poženi `npm install`** (nov paket). Prijava: obiskovalec iz tabele spodaj. |
 | `fe-s4` | odzivna postavitev "mobile first" z dvema prelomoma (640 px, 960 px): seznam 1/2/3 stolpci (Grid), detajl s stranskim stolpcem od 960 px, glava s Flexbox, tabela vstopnic drsi znotraj okvirja; skupni komponenti `ui/Button` in `ui/Input` (posredujeta vse props, tudi `ref`), gumb »Počisti« pri iskanju. |
 | `fe-s4-tailwind` | stranska različica `fe-s4` (ni na glavni liniji; objavljena, ko jo pokažemo na predavanju): isti vmesnik, izgled s Tailwind CSS 4 (razredi v komponentah, `@theme` v `styles.css`). Za primerjavo z navadnim CSS. **V `web/` poženi `npm install`.** |
+| `fe-s5` | »Moji dogodki« (`/manage`, organizator svoje, admin vse), forma za nov dogodek (`/manage/new`) in urejanje (`/manage/:id`) z react-hook-form + zod (pravila kot `CreateEventDto`), cena v evrih → centi, med shranjevanjem onemogočen gumb, napake strežnika (400/403/409) v formi. **V `web/` poženi `npm install`** (nova paketa). Prijava: organizator iz tabele spodaj. |
 
 ## Uporabniki za razvoj (od `be-s4`)
 

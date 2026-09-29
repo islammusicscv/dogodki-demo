@@ -10,6 +10,16 @@ export interface Dogodek {
   capacity: number;
   ticketPriceCents: number;
   availableSeats: number;
+  organizerId: number;
+}
+
+// What POST /events accepts (PATCH: the same fields, all optional).
+export interface DogodekVnos {
+  title: string;
+  venue: string;
+  startsAt: string;
+  capacity: number;
+  ticketPriceCents: number;
 }
 
 // A ticket. `code` is the entry code: in the purchase response and in /tickets/me.

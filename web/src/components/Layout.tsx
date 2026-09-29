@@ -21,7 +21,8 @@ export function Layout({ children }: LayoutProps) {
           <NavLink to="/" end>
             Vsi dogodki
           </NavLink>
-          {user && <NavLink to="/tickets">Moje vstopnice</NavLink>}
+          {user?.role === 'visitor' && <NavLink to="/tickets">Moje vstopnice</NavLink>}
+          {(user?.role === 'organizer' || user?.role === 'admin') && <NavLink to="/manage">Moji dogodki</NavLink>}
         </nav>
         <div className="user">
           {user ? (

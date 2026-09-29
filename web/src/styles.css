@@ -118,6 +118,17 @@ dt { color: var(--muted); }
 dd { margin: 0; font-weight: 600; }
 .buy { margin-top: 20px; }
 
+/* ---------- forms ---------- */
+.form { display: grid; gap: 12px; max-width: 720px; }
+.form-row { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.field-error { margin: 4px 0 0; color: #a12f2f; font-size: 14px; }
+.form > .field-error { margin-top: -8px; }   /* directly under its field, not a full grid gap away */
+.input[aria-invalid='true'] { border-color: #d64545; background: #fff7f7; }
+.form-error { display: block; }
+.form-error ul { margin: 6px 0 0; padding-left: 20px; }
+.form-actions { display: flex; gap: 8px; }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+
 /* ---------- login ---------- */
 .login { max-width: 360px; display: grid; gap: 14px; }
 
@@ -129,6 +140,7 @@ dd { margin: 0; font-weight: 600; }
   .user .email { display: inline; }
   .toolbar { flex-direction: row; justify-content: space-between; align-items: center; }
   .grid { grid-template-columns: repeat(2, 1fr); }
+  .form-row { grid-template-columns: 2fr 1fr 1fr; align-items: start; }
 }
 
 /* ---------- breakpoint 2: desktop ---------- */

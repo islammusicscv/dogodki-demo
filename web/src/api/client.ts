@@ -14,7 +14,7 @@ export class ApiError extends Error {
 }
 
 interface RequestOptions {
-  method?: 'GET' | 'POST';
+  method?: 'GET' | 'POST' | 'PATCH';
   body?: unknown;
   token?: string | null;
   // From an AbortController: lets the caller cancel a request it no longer needs.
@@ -47,6 +47,18 @@ export function apiGet<T>(path: string, options: Pick<RequestOptions, 'token' | 
 
 export function apiPost<T>(path: string, body: unknown, options: Pick<RequestOptions, 'token'> = {}): Promise<T> {
   return apiRequest<T>(path, { ...options, method: 'POST', body });
+}
+
+export function apiPatch<T>(path: string, body: unknown, options: Pick<RequestOptions, 'token'> = {}): Promise<T> {
+  return apiRequest<T>(path, { ...options, method: 'PATCH', body });
+}
+
+// The messages of a 400 from our API ({ message: string[] }); [] for anything else.
+export function serverMessages(error: unknown): string[] {
+  if (!(error instanceof ApiError)) return [];
+  const message = (error.body as { message?: unknown } | null)?.message;
+  if (Array.isArray(message)) return message.filter((m): m is string => typeof m === 'string');
+  return typeof message === 'string' ? [message] : [];
 }
 
 // One sentence for the user, whatever went wrong.
