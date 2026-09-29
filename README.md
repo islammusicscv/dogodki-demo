@@ -71,6 +71,8 @@ Dev strežnik mora teči na vratih 5173, ker API v `CORS_ORIGINS` dovoli prav ta
 | `fe-s1` | React + TypeScript, tipiziran API klient (`apiGet<T>`), seznam in detajl dogodkov. |
 | `fe-s2` | komponente s `children` (`Layout`, `Badge`), razvrščanje seznama (nova tabela, ne mutacija), detajl: odvisnost `[id]`, samodejna osvežitev prostih mest z `setInterval` + cleanup, naslov zavihka. |
 | `fe-s3` | stanja nalaganja, napake in praznega seznama, iskanje `?q=` v URL-ju (prejšnja zahteva se prekine z `AbortController`), React Query (`@tanstack/react-query`) za detajl in moje vstopnice, prijava (`/login`), nakup vstopnice z invalidacijo predpomnilnika, `/tickets`, stran 404. **V `web/` poženi `npm install`** (nov paket). Prijava: obiskovalec iz tabele spodaj. |
+| `fe-s4` | odzivna postavitev "mobile first" z dvema prelomoma (640 px, 960 px): seznam 1/2/3 stolpci (Grid), detajl s stranskim stolpcem od 960 px, glava s Flexbox, tabela vstopnic drsi znotraj okvirja; skupni komponenti `ui/Button` in `ui/Input` (posredujeta vse props, tudi `ref`), gumb »Počisti« pri iskanju. |
+| `fe-s4-tailwind` | stranska različica `fe-s4` (ni na glavni liniji; objavljena, ko jo pokažemo na predavanju): isti vmesnik, izgled s Tailwind CSS 4 (razredi v komponentah, `@theme` v `styles.css`). Za primerjavo z navadnim CSS. **V `web/` poženi `npm install`.** |
 
 ## Uporabniki za razvoj (od `be-s4`)
 

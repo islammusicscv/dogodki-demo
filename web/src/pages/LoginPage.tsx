@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router';
 import { useMutation } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthContext';
 import { ErrorMessage } from '../components/States';
+import { Button } from '../components/ui/Button';
+import { Input } from '../components/ui/Input';
 
 // A minimal login so the demo can buy tickets. The form reads its values once,
 // on submit (FormData). Controlled forms and validation are the topic of FE 5.
@@ -24,18 +26,12 @@ export function LoginPage() {
   return (
     <form className="login" onSubmit={handleSubmit}>
       <h1>Prijava</h1>
-      <label>
-        E-pošta
-        <input name="email" type="email" autoComplete="username" required />
-      </label>
-      <label>
-        Geslo
-        <input name="password" type="password" autoComplete="current-password" required />
-      </label>
+      <Input id="email" label="E-pošta" name="email" type="email" autoComplete="username" required />
+      <Input id="password" label="Geslo" name="password" type="password" autoComplete="current-password" required />
       {submit.isError && <ErrorMessage error={submit.error} />}
-      <button type="submit" className="primary" disabled={submit.isPending}>
+      <Button type="submit" variant="primary" disabled={submit.isPending}>
         {submit.isPending ? 'Prijavljam …' : 'Prijava'}
-      </button>
+      </Button>
     </form>
   );
 }

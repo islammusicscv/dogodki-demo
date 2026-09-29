@@ -1,9 +1,11 @@
 import { useSearchParams } from 'react-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Dogodek } from '../api/types';
 import { EventCard } from '../components/EventCard';
 import { SortControls, type SortKey } from '../components/SortControls';
 import { Empty, ErrorMessage, Loading } from '../components/States';
+import { Button } from '../components/ui/Button';
+import { Input } from '../components/ui/Input';
 import { useApi } from '../hooks/useApi';
 import { sortEvents } from '../sortEvents';
 
@@ -12,6 +14,7 @@ export function EventsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const q = searchParams.get('q') ?? '';
   const [sortKey, setSortKey] = useState<SortKey>('date');
+  const searchRef = useRef<HTMLInputElement>(null);
 
   // A new path on every keystroke; useApi cancels the previous request,
   // so a slow old answer can never replace a newer one.
@@ -24,14 +27,29 @@ export function EventsPage() {
         <h1>Dogodki</h1>
         <SortControls value={sortKey} onChange={setSortKey} />
       </div>
-      <input
-        type="search"
-        className="search"
-        placeholder="Išči po naslovu ali prizorišču"
-        aria-label="Išči dogodke"
-        value={q}
-        onChange={(e) => setSearchParams(e.target.value ? { q: e.target.value } : {}, { replace: true })}
-      />
+      <div className="search">
+        {/* Input forwards value, onChange and ref to its <input>. */}
+        <Input
+          id="search"
+          label="Išči dogodke"
+          hideLabel
+          type="search"
+          placeholder="Išči po naslovu ali prizorišču"
+          value={q}
+          onChange={(e) => setSearchParams(e.target.value ? { q: e.target.value } : {}, { replace: true })}
+          ref={searchRef}
+        />
+        {q && (
+          <Button
+            onClick={() => {
+              setSearchParams({}, { replace: true });
+              searchRef.current?.focus(); // back to the field, ready for the next search
+            }}
+          >
+            Počisti
+          </Button>
+        )}
+      </div>
 
       {/* Exactly one of four things is on screen. */}
       {state.status === 'loading' && <Loading />}

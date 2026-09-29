@@ -32,32 +32,35 @@ export function MyTicketsPage() {
           Nimaš še nobene vstopnice. <Link to="/">Poglej dogodke</Link>
         </Empty>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Dogodek</th>
-              <th>Kupljeno</th>
-              <th>Količina</th>
-              <th>Znesek</th>
-              <th>Koda</th>
-            </tr>
-          </thead>
-          <tbody>
-            {tickets.data.map((t) => (
-              <tr key={t.id}>
-                <td>
-                  <Link to={`/events/${t.eventId}`}>{titleOf(t.eventId)}</Link>
-                </td>
-                <td>{formatDateTime(t.createdAt)}</td>
-                <td>{t.quantity}</td>
-                <td>{formatPrice(t.totalCents)}</td>
-                <td>
-                  <code>{t.code}</code>
-                </td>
+        // The table may be wider than a phone: it scrolls inside its box, the page does not.
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Dogodek</th>
+                <th>Kupljeno</th>
+                <th>Količina</th>
+                <th>Znesek</th>
+                <th>Koda</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {tickets.data.map((t) => (
+                <tr key={t.id}>
+                  <td>
+                    <Link to={`/events/${t.eventId}`}>{titleOf(t.eventId)}</Link>
+                  </td>
+                  <td>{formatDateTime(t.createdAt)}</td>
+                  <td>{t.quantity}</td>
+                  <td>{formatPrice(t.totalCents)}</td>
+                  <td>
+                    <code>{t.code}</code>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   );

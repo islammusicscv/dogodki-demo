@@ -1,3 +1,5 @@
+import { Button } from './ui/Button';
+
 export type SortKey = 'date' | 'price' | 'seats';
 
 const LABELS: Record<SortKey, string> = {
@@ -18,14 +20,9 @@ export function SortControls({ value, onChange }: SortControlsProps) {
     <div className="sort" role="group" aria-label="Razvrsti">
       <span className="muted">Razvrsti:</span>
       {(Object.keys(LABELS) as SortKey[]).map((key) => (
-        <button
-          key={key}
-          type="button"
-          aria-pressed={key === value}
-          onClick={() => onChange(key)}
-        >
+        <Button key={key} variant="chip" aria-pressed={key === value} onClick={() => onChange(key)}>
           {LABELS[key]}
-        </button>
+        </Button>
       ))}
     </div>
   );

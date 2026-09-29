@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { errorMessage } from '../api/client';
+import { Button } from './ui/Button';
 
 // The three states every piece of server data has besides "here it is".
 
@@ -17,9 +18,7 @@ export function ErrorMessage({ error, onRetry }: ErrorMessageProps) {
     <div role="alert" className="state state-error">
       <span>{errorMessage(error)}</span>
       {onRetry && (
-        <button type="button" onClick={onRetry}>
-          Poskusi znova
-        </button>
+        <Button onClick={onRetry}>Poskusi znova</Button>
       )}
     </div>
   );

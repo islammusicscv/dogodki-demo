@@ -6,6 +6,7 @@ import { useAuth } from '../auth/AuthContext';
 import { formatPrice } from '../format';
 import { Badge } from './Badge';
 import { ErrorMessage } from './States';
+import { Button } from './ui/Button';
 
 interface BuyTicketProps {
   event: Dogodek;
@@ -39,9 +40,9 @@ export function BuyTicket({ event }: BuyTicketProps) {
   const price = event.ticketPriceCents === 0 ? 'brezplačno' : formatPrice(event.ticketPriceCents);
   return (
     <div className="buy">
-      <button type="button" className="primary" onClick={() => buy.mutate()} disabled={buy.isPending}>
+      <Button variant="primary" onClick={() => buy.mutate()} disabled={buy.isPending}>
         {buy.isPending ? 'Kupujem …' : `Kupi vstopnico (${price})`}
-      </button>
+      </Button>
       {buy.isSuccess && (
         <p role="status" className="ok">
           Kupljeno. Koda: <code>{buy.data.code}</code> · <Link to="/tickets">moje vstopnice</Link>

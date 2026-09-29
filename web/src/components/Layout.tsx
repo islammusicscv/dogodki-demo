@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, NavLink } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
+import { Button } from './ui/Button';
 
 // `children` is a prop like any other: whatever the parent puts BETWEEN
 // <Layout> and </Layout> arrives here. Layout does not know (or care) what it is.
@@ -25,10 +26,10 @@ export function Layout({ children }: LayoutProps) {
         <div className="user">
           {user ? (
             <>
-              <span className="muted">{user.email}</span>
-              <button type="button" className="link" onClick={logout}>
+              <span className="muted email">{user.email}</span>
+              <Button variant="link" onClick={logout}>
                 Odjava
-              </button>
+              </Button>
             </>
           ) : (
             <NavLink to="/login">Prijava</NavLink>
